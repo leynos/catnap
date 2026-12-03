@@ -148,6 +148,7 @@ jobs:
           # which tests/build_standard_contract.rs enforces; the check itself
           # links with the system linker.
           install-mold: 'true'
+          install-clang-lld: 'true'
           install-binstall: false
           use-sccache: false
       - name: Check every target at the MSRV
