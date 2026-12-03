@@ -123,3 +123,35 @@ jobs:
           format: lcov
           with-ratchet: 'true'
           publish-artefact: 'false'
+
+  msrv:
+    # The declared `rust-version`, exercised by a check and nothing more
+    # (concordat RT-026): no tests, no lints, no formatter. 1.91 is the first
+    # release with `Duration::from_mins`, which the library uses, and the
+    # dev-dependency graph needs it too (`cargo-platform`).
+    # GitHub-hosted: a check takes a few minutes and this job needs no
+    # Ubicloud cache.
+    name: MSRV (Rust 1.91)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Setup Rust at the declared MSRV
+        uses: leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea
+        with:
+          toolchain: '1.91.0'
+          # The build standard requires every setup-rust step to install mold,
+          # which tests/build_standard_contract.rs enforces; the check itself
+          # links with the system linker.
+          install-mold: 'true'
+          install-clang-lld: 'true'
+          install-binstall: false
+          use-sccache: false
+      - name: Check every target at the MSRV
+        # The default `-D warnings` RUSTFLAGS displaces the nightly-only
+        # flags in .cargo/config.toml, which a stable compiler rejects.
+        run: cargo +1.91.0 check --locked --all-targets
