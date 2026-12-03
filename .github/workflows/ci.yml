@@ -144,6 +144,10 @@ jobs:
         uses: leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea
         with:
           toolchain: '1.91.0'
+          # The build standard requires every setup-rust step to install mold,
+          # which tests/build_standard_contract.rs enforces; the check itself
+          # links with the system linker.
+          install-mold: 'true'
           install-binstall: false
           use-sccache: false
       - name: Check every target at the MSRV
