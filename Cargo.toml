@@ -2,6 +2,7 @@
 name = "catnap"
 version = "0.1.1"
 edition = "2024"
+rust-version = "1.91"
 description = "Visual CLI sleep"
 license = "ISC"
 repository = "https://github.com/leynos/catnap"
