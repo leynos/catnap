@@ -149,9 +149,13 @@ jobs:
           # links with the system linker.
           install-mold: 'true'
           install-clang-lld: 'true'
+          # The build standard's flags minus `-Zthreads`, which a stable
+          # compiler rejects: the default `-D warnings` alone would replace
+          # the Cargo configuration and drop the linker flag (BD-009).
+          rustflags: -D warnings -Clink-arg=-fuse-ld=mold
           install-binstall: false
           use-sccache: false
       - name: Check every target at the MSRV
-        # The default `-D warnings` RUSTFLAGS displaces the nightly-only
-        # flags in .cargo/config.toml, which a stable compiler rejects.
+        # The RUSTFLAGS above displace the nightly-only flags in
+        # .cargo/config.toml, which a stable compiler rejects.
         run: cargo +1.91.0 check --locked --all-targets
