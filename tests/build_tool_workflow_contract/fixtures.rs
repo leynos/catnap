@@ -6,7 +6,7 @@ const VALID_WORKFLOW: &str = r"jobs:
   suite:
     runs-on: ubuntu-latest
     steps:
-      - uses: leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea
+      - uses: leynos/shared-actions/.github/actions/setup-rust@a84a9e93fef3e4698bc736833c0900e52a9fc3a1
         with:
           install-mold: true
       - run: netsuke build install-cranelift
