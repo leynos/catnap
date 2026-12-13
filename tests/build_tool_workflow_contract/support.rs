@@ -4,7 +4,7 @@ use cap_std::{ambient_authority, fs_utf8::Dir};
 use serde_norway::Value;
 
 const SETUP_RUST: &str =
-    "leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea";
+    "leynos/shared-actions/.github/actions/setup-rust@a84a9e93fef3e4698bc736833c0900e52a9fc3a1";
 const GENERATE_COVERAGE: &str = "leynos/shared-actions/.github/actions/generate-coverage@";
 const INSTALL_CRANELIFT: &str = "netsuke build install-cranelift";
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
