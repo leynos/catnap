@@ -283,11 +283,10 @@ bounds a whole run that a hung build would otherwise leave to the job's
 ceiling. Add a new test that spawns Cargo or `rustc` to the group's filter.
 
 The coverage action marks the three trybuild tests ignored because their nested
-Cargo processes reload the development configuration while LLVM coverage adds
-`-C instrument-coverage`, which the nested builds cannot take. CI runs the same
-UI tests with `netsuke build test-ui` before starting coverage, so they still
-gate pull requests; `netsuke build test` includes them in ordinary local
-validation.
+Cargo processes reload the development configuration and would repeat work that
+CI already gates. CI runs the same UI tests with `netsuke build test-ui` before
+starting coverage, so they still gate pull requests; `netsuke build test`
+includes them in ordinary local validation.
 
 ### Stable release configuration
 
