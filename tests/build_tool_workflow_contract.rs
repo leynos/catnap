@@ -73,7 +73,7 @@ fn ci_installs_rust_analyzer_before_running_the_lint_suite() {
     );
 }
 
-/// Netsuke needs Ninja before CI can run its Cranelift installer action.
+/// Netsuke needs Ninja before CI can run any Netsuke action.
 #[test]
 fn ci_installs_ninja_before_running_netsuke() {
     let root = repository_root().expect("open repository");
@@ -98,7 +98,9 @@ fn ci_installs_ninja_before_running_netsuke() {
     let netsuke_index = steps
         .iter()
         .position(|step| {
-            step.get("run").and_then(Value::as_str) == Some("netsuke build install-cranelift")
+            step.get("run")
+                .and_then(Value::as_str)
+                .is_some_and(|run| run.starts_with("netsuke build "))
         })
         .expect("first Netsuke action");
 
@@ -157,10 +159,6 @@ fn ci_runs_ui_contract_tests_before_coverage() {
 #[case::conditional_installer(Mutation::ConditionalSetup, "suite")]
 #[case::ignored_installer(Mutation::IgnoredSetup, "suite")]
 #[case::unpinned_distro_mold(Mutation::DistroMold, "suite")]
-#[case::missing_cranelift_installer(Mutation::MissingCraneliftSetup, "Cranelift")]
-#[case::late_cranelift_installer(Mutation::CraneliftSetupAfterSuite, "Cranelift")]
-#[case::conditional_cranelift_installer(Mutation::ConditionalCraneliftSetup, "Cranelift")]
-#[case::ignored_cranelift_installer(Mutation::IgnoredCraneliftSetup, "Cranelift")]
 fn suite_mutations_are_rejected(#[case] mutation: Mutation, #[case] expected_job: &str) {
     let workflow = mutate_valid_workflow(mutation).expect("mutate valid workflow");
     let errors = workflow_violations(&workflow, "mutation.yml").expect("classify fixture runner");

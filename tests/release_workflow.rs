@@ -350,9 +350,9 @@ fn a_cross_linux_leg_linked_by_a_missing_clang_is_refused(#[case] linker: Option
 
 #[rstest]
 #[case::cross_no_override("cross", None)]
-#[case::cross_keeps_dev_flags("cross", Some("-Zcodegen-backend=cranelift"))]
+#[case::cross_keeps_dev_flags("cross", Some("-Zthreads=8"))]
 #[case::native_no_override("cargo", None)]
-#[case::native_keeps_dev_flags("cargo", Some("-Zcodegen-backend=cranelift"))]
+#[case::native_keeps_dev_flags("cargo", Some("-Zthreads=8"))]
 fn a_stable_release_step_must_clear_development_flags(
     #[case] builder: &str,
     #[case] rustflags: Option<&str>,

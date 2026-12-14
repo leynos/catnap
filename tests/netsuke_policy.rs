@@ -52,7 +52,6 @@ fn manifest_preserves_public_actions_and_serial_dependencies() {
         [
             "all",
             "install-build-tools",
-            "install-cranelift",
             "check-build-tools",
             "check-rust-toolchain",
             "check-coverage-tools",
