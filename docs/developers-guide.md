@@ -1,7 +1,7 @@
 # Developer Guide
 
 This guide explains the contributor workflow for the `catnap` command. LLVM is
-the default codegen backend; Cranelift is disabled and opt-in only. The
+the default codegen backend. The
 [Cranelift build decision](adr/0001-cranelift-development-backend.md),
 superseded on 14 November 2026, records the compatibility evidence and limits
 behind the earlier development default.
@@ -152,15 +152,13 @@ version, host platform, architecture, and installation toolchain.
 
 Development, test, lint, and typecheck builds use LLVM (the default backend)
 and the parallel `rustc` frontend (`-Zthreads=8`), plus the `mold` linker on
-Linux (`-Clink-arg=-fuse-ld=mold`). The Cranelift selection
-(`-Zcodegen-backend=cranelift`) is disabled; see the Cranelift section below.
-These defaults live in `.cargo/config.toml`, which Cargo discovers on its own,
-so a bare `cargo build` gets them. The pinned toolchain keeps the Cranelift
-component, for an opt-in, and `rust-analyzer` for editor integration. `mold`
-ships for Linux only, so the linker flag lives in a Linux-only table and macOS
-and Windows keep their platform linker. Cargo selects one `rustflags` source
-rather than merging them, so every source repeats the development flags apart
-from the linker.
+Linux (`-Clink-arg=-fuse-ld=mold`). These defaults live in
+`.cargo/config.toml`, which Cargo discovers on its own, so a bare `cargo build`
+gets them. The pinned toolchain keeps `rust-analyzer` for editor integration.
+`mold` ships for Linux only, so the linker flag lives in a Linux-only table and
+macOS and Windows keep their platform linker. Cargo selects one `rustflags`
+source rather than merging them, so every source repeats the development flags
+apart from the linker.
 
 An assigned `RUSTFLAGS` replaces the configuration's flags, so the development
 build, test, typecheck, and Rust lint actions compose the standard's flags onto
@@ -169,10 +167,10 @@ it runs with warning denial but without the development flags. Two builds are
 deliberately excluded: coverage assigns `RUSTFLAGS` without the fast flags,
 because a measurement should not depend on them, and the release recipe and
 workflow keep the platform linker, because they assign `RUSTFLAGS` (even an
-empty value displaces the configuration). This also keeps nightly-only
-Cranelift and frontend flags away from stable release builds. Cargo has no
-per-profile `rustflags`, so a direct `cargo build --release` takes the
-configuration's flags unless `RUSTFLAGS` is assigned too.
+empty value displaces the configuration). This also keeps nightly-only frontend
+flags away from stable release builds. Cargo has no per-profile `rustflags`, so
+a direct `cargo build --release` takes the configuration's flags unless
+`RUSTFLAGS` is assigned too.
 
 For screen readers: This flowchart shows that unassigned `RUSTFLAGS` use
 Cargo's configuration, development commands compose inherited flags with the
@@ -199,30 +197,28 @@ _Figure 1: Build-command `RUSTFLAGS` routing and platform linker selection._
 
 On Linux, install `clang` and `lld` with the operating system's package
 manager, then run `netsuke build install-build-tools` to install the pinned
-nightly with its requested components, including `rust-analyzer` and Cranelift,
-and the checksum-verified `mold` release. CI's shared Rust setup action has a
-fixed component list, so `rustup component add rust-analyzer` and
-`netsuke build install-cranelift` add the missing components before any
-development build. `netsuke build check-build-tools` verifies the nightly and
-its components, `clang`, and the pinned `mold` version before development,
-test, lint, and typecheck builds. Formatting and coverage are checked
-separately: `check-rust-toolchain` verifies the toolchain and requested
-components for formatting, while `check-coverage-tools` verifies the coverage
-toolchain components plus `clang` and `lld`, without requiring Cranelift or
-`mold`. The local Netsuke routes put the configured tool directory first on
-`PATH`; CI keeps the binary path supplied by `setup-rust`'s `install-mold`
-input. The shared `scripts/build-tools-common.sh` helpers are scoped to the
-installer and checker so both commands read the same pins.
-`tests/build_standard_contract.rs` holds the Rust flag standard. It reads the
-configuration sources, the commands generated for each development target on a
-Linux host and a macOS host (each keeping the caller's own `RUSTFLAGS`) and for
-each coverage and release target on a Linux host, and the `setup-rust` steps of
-the CI workflows (each must pass `install-mold`), so a flag lost through a
-recipe or workflow edit fails there. `tests/build_tool_workflow_contract.rs`
-also scans workflow files for Linux Rust suites and requires an earlier pinned
-`setup-rust` mold installation. Its mutation cases cover absent, late,
-conditional, and soft-failing installation steps, plus later system-package
-installs that could shadow the pinned binary.
+nightly with its requested components, including `rust-analyzer`, and the
+checksum-verified `mold` release. CI's shared Rust setup action has a fixed
+component list, so `rustup component add rust-analyzer` adds the missing
+component before any development build. `netsuke build check-build-tools`
+verifies the nightly and its components, `clang`, and the pinned `mold` version
+before development, test, lint, and typecheck builds. Formatting and coverage
+are checked separately: `check-rust-toolchain` verifies the toolchain and
+requested components for formatting, while `check-coverage-tools` verifies the
+coverage toolchain components plus `clang` and `lld`, without requiring `mold`.
+The local Netsuke routes put the configured tool directory first on `PATH`; CI
+keeps the binary path supplied by `setup-rust`'s `install-mold` input. The
+shared `scripts/build-tools-common.sh` helpers are scoped to the installer and
+checker so both commands read the same pins. `tests/build_standard_contract.rs`
+holds the Rust flag standard. It reads the configuration sources, the commands
+generated for each development target on a Linux host and a macOS host (each
+keeping the caller's own `RUSTFLAGS`) and for each coverage and release target
+on a Linux host, and the `setup-rust` steps of the CI workflows (each must pass
+`install-mold`), so a flag lost through a recipe or workflow edit fails there.
+`tests/build_tool_workflow_contract.rs` also scans workflow files for Linux
+Rust suites and requires an earlier pinned `setup-rust` mold installation. Its
+mutation cases cover absent, late, conditional, and soft-failing installation
+steps, plus later system-package installs that could shadow the pinned binary.
 
 CI also installs `clang` and `lld` through `setup-rust`'s `install-clang-lld`
 input, which installs both on Linux and fails the job unless `clang` and
@@ -287,46 +283,35 @@ bounds a whole run that a hung build would otherwise leave to the job's
 ceiling. Add a new test that spawns Cargo or `rustc` to the group's filter.
 
 The coverage action marks the three trybuild tests ignored because their nested
-Cargo processes reload the development configuration while LLVM coverage adds
-`-C instrument-coverage`, which a Cranelift opt-in could not use. CI runs the
-same UI tests with `netsuke build test-ui` before starting coverage, so they
-still gate pull requests; `netsuke build test` includes them in ordinary local
-validation.
+Cargo processes reload the development configuration and would repeat work that
+CI already gates. CI runs the same UI tests with `netsuke build test-ui` before
+starting coverage, so they still gate pull requests; `netsuke build test`
+includes them in ordinary local validation.
 
-### Cranelift opt-in
+### Stable release configuration
 
-The estate standard is LLVM, which is the default backend here; review is due
-14 May 2027 under the
-[estate ADR](https://github.com/leynos/concordat/blob/main/docs/adrs/adr-0004-cranelift-is-not-part-of-the-rust-build-standard.md).
-The Cranelift selection is disabled: the `rustflags` lines in
-`.cargo/config.toml` that add `-Zcodegen-backend=cranelift` are commented out,
-and so is the Netsukefile `vars` block that feeds the same flag into the
-development actions. Uncommenting those is a persistent opt-in that also needs
-`tests/cranelift_backend_contract.rs` and `tests/netsuke_actions.rs` updated;
-Cranelift does not unwind, so no test may rely on a caught panic under it, and
-the component stays in `rust-toolchain.toml`. The earlier
-[Cranelift decision](adr/0001-cranelift-development-backend.md) used rustc's
-`-Zcodegen-backend=cranelift` flag for development builds. Cargo's
-`[profile.dev] codegen-backend` key remains forbidden while release jobs use
-stable Cargo: that profile key is an unstable Cargo setting and stable Cargo
-rejects the repository configuration. The release jobs instead set `RUSTFLAGS`
-to an empty value, which displaces the nightly flags in `.cargo/config.toml`
-before stable rustc runs. The measured `aarch64-unknown-linux-gnu` Cross
-release build passed with that exact override and the image's `cc` linker.
+The estate standard is LLVM, which is the default backend here; Cranelift was
+dropped on 14 November 2026 under the
+[estate ADR](https://github.com/leynos/concordat/blob/main/docs/adrs/adr-0004-cranelift-is-not-part-of-the-rust-build-standard.md),
+with review due 14 May 2027. The repository carries no Cranelift component,
+flag, install action or opt-in; the
+[Cranelift decision](adr/0001-cranelift-development-backend.md) remains as
+history. Cargo's `[profile.dev] codegen-backend` key remains forbidden while
+release jobs use stable Cargo: that profile key is an unstable Cargo setting
+and stable Cargo rejects the repository configuration. The release jobs set
+`RUSTFLAGS` to an empty value, which displaces the nightly flags in
+`.cargo/config.toml` before stable rustc runs. The measured
+`aarch64-unknown-linux-gnu` Cross release build passed with that exact override
+and the image's `cc` linker.
 
 The three trybuild UI targets are left to `netsuke build test-ui`, which CI
 runs separately (a cold local cache exceeds their allowance).
 
 `tests/build_backend_contract.rs` rejects profile-level backend keys while the
 release workflow uses stable. `tests/release_workflow.rs` requires empty
-`RUSTFLAGS` on both stable build steps, and
-`tests/cranelift_backend_contract.rs` checks that no active configuration
-selects Cranelift, the commented opt-in, the pinned component, and the Netsuke
-commands. The compatibility experiment covers one stable Cross target; a
-workflow dispatch remains responsible for proving the full release matrix.
-Cranelift's preview backend has unsupported language and platform features, so
-keep coverage on LLVM and revisit this decision if the application adds a
-feature that the backend cannot compile.
+`RUSTFLAGS` on both stable build steps. The compatibility experiment covers one
+stable Cross target; a workflow dispatch remains responsible for proving the
+full release matrix.
 
 ### Release builds
 

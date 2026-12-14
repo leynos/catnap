@@ -6,7 +6,6 @@ rust-version = "1.91"
 description = "Visual CLI sleep"
 license = "ISC"
 repository = "https://github.com/leynos/catnap"
-homepage = "https://github.com/leynos/catnap"
 readme = "README.md"
 keywords = ["rust", "timer", "cli"]
 categories = ["command-line-utilities"]

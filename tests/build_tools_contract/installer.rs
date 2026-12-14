@@ -40,41 +40,10 @@ fn installer_passes_the_pinned_toolchain_components_to_rustup(
                 "--profile\n",
                 "minimal\n",
                 "--component\n",
-                "clippy,llvm-tools-preview,rust-analyzer,rustc-codegen-cranelift-preview,rustfmt\n"
+                "clippy,llvm-tools-preview,rust-analyzer,rustfmt\n"
             ),
             PINNED_TOOLCHAIN
         )
-    );
-}
-
-#[rstest]
-fn netsuke_installs_only_the_pinned_cranelift_component(
-    build_tools_sandbox: Result<BuildToolsSandbox, Box<dyn Error>>,
-) {
-    let sandbox = build_tools_sandbox.expect("create build-tools sandbox");
-    sandbox
-        .write_recording_rustup()
-        .expect("write recording rustup");
-
-    let output = sandbox
-        .run_netsuke(&["install-cranelift"])
-        .expect("run netsuke build install-cranelift");
-    let stderr = BuildToolsSandbox::diagnostics(&output);
-
-    assert!(
-        output.status.success(),
-        "component installation failed: {stderr}"
-    );
-    assert_eq!(
-        sandbox.rustup_invocations().expect("read rustup log"),
-        format!(
-            "component\nadd\nrustc-codegen-cranelift-preview\n--toolchain\n{PINNED_TOOLCHAIN}\n"
-        )
-    );
-    assert_eq!(
-        sandbox.install_order().expect("read install order"),
-        "rustup\n",
-        "the CI component route should not download or replace mold"
     );
 }
 

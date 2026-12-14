@@ -15,7 +15,6 @@ use super::ActionSandbox;
 #[case::check_rust_toolchain("check-rust-toolchain", &["check-build-tools.sh\t--toolchain-only"])]
 #[case::check_coverage_tools("check-coverage-tools", &["check-build-tools.sh\t--coverage-only"])]
 #[case::install_build_tools("install-build-tools", &["install-build-tools.sh"])]
-#[case::install_cranelift("install-cranelift", &["install-build-tools.sh\t--cranelift-only"])]
 #[case::test_ui("test-ui", &["check-build-tools.sh", "cargo\ttest\t--test\tui"])]
 #[case::fmt("fmt", &[
     "check-build-tools.sh\t--toolchain-only",
@@ -92,7 +91,6 @@ fn public_action_runs_expected_commands(#[case] action: &str, #[case] expected: 
 #[case::check_rust_toolchain("check-rust-toolchain", "check-build-tools.sh")]
 #[case::check_coverage_tools("check-coverage-tools", "check-build-tools.sh")]
 #[case::install_build_tools("install-build-tools", "install-build-tools.sh")]
-#[case::install_cranelift("install-cranelift", "install-build-tools.sh")]
 #[case::test_ui("test-ui", "cargo")]
 fn public_action_propagates_tool_failure(#[case] action: &str, #[case] failing_tool: &str) {
     let sandbox = ActionSandbox::new(false).expect("create isolated Netsuke sandbox");

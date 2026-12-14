@@ -57,8 +57,6 @@ jobs:
           export DEBIAN_FRONTEND=noninteractive
           sudo apt-get update \
             && sudo apt-get install --yes --no-install-recommends ninja-build
-      - name: Install Cranelift backend
-        run: netsuke build install-cranelift
       - name: Install mdtablefix
         # `netsuke build check-fmt` runs `mdtablefix --check --git`; 0.6.0 is the
         # first release with `--check` and `--git`.

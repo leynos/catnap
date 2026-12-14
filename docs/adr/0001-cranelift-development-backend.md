@@ -136,3 +136,11 @@ commented out in `.cargo/config.toml` and the Netsukefile passes no backend
 flag, so LLVM is the default backend. The component, the `install-cranelift`
 action and the opt-in route stay. The estate standard is LLVM, with review due
 14 May 2027, and this supersedes the development default decided above.
+
+## Addendum (2026-12-14)
+
+The remaining Cranelift scaffolding is removed: the
+`rustc-codegen-cranelift-preview` component, the `install-cranelift` action and
+its installer mode, the CI installation step, the commented opt-in lines and
+the contract tests that guarded them. The decision above is kept as history.
+Re-adopting Cranelift after the 14 May 2027 review needs a new decision.

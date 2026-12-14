@@ -17,8 +17,7 @@
 //! listed targets and workflows are this repository's own: one that stops being
 //! defined fails the contract, so the check cannot quietly stop covering it.
 //! Each CI workflow that sets up Rust passes `install-mold: 'true'`, so the
-//! Linux jobs have the linker. A separate Cranelift contract checks the backend
-//! flag and pinned component. The readers are driven against fixtures first,
+//! Linux jobs have the linker. The readers are driven against fixtures first,
 //! because a rule exercised only over this repository's own compliant files
 //! would pass whether or not it detects anything.
 

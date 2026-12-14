@@ -9,7 +9,6 @@ const VALID_WORKFLOW: &str = r"jobs:
       - uses: leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea
         with:
           install-mold: true
-      - run: netsuke build install-cranelift
       - run: netsuke build test
 ";
 
@@ -20,10 +19,6 @@ pub(super) enum Mutation {
     ConditionalSetup,
     IgnoredSetup,
     DistroMold,
-    MissingCraneliftSetup,
-    CraneliftSetupAfterSuite,
-    ConditionalCraneliftSetup,
-    IgnoredCraneliftSetup,
 }
 
 pub(super) fn valid_workflow() -> Result<Value, String> {
@@ -58,10 +53,6 @@ pub(super) fn mutate_valid_workflow(mutation: Mutation) -> Result<Value, String>
         Mutation::ConditionalSetup => make_setup_conditional(&mut workflow)?,
         Mutation::IgnoredSetup => ignore_setup_failure(&mut workflow)?,
         Mutation::DistroMold => add_distro_mold_install(&mut workflow)?,
-        Mutation::MissingCraneliftSetup => remove_cranelift_setup(&mut workflow)?,
-        Mutation::CraneliftSetupAfterSuite => move_cranelift_setup_after_suite(&mut workflow)?,
-        Mutation::ConditionalCraneliftSetup => make_cranelift_setup_conditional(&mut workflow)?,
-        Mutation::IgnoredCraneliftSetup => ignore_cranelift_setup_failure(&mut workflow)?,
     }
     Ok(workflow)
 }
@@ -78,44 +69,10 @@ fn add_suite_without_setup(workflow: &mut Value) -> Result<(), String> {
 
 fn move_setup_after_suite(workflow: &mut Value) -> Result<(), String> {
     let steps = suite_steps_mut(workflow)?;
-    if steps.len() < 3 {
-        return Err("valid workflow needs mold setup, Cranelift setup, and suite steps".to_owned());
+    if steps.len() < 2 {
+        return Err("valid workflow needs mold setup and suite steps".to_owned());
     }
-    steps.swap(0, 2);
-    Ok(())
-}
-
-fn remove_cranelift_setup(workflow: &mut Value) -> Result<(), String> {
-    let steps = suite_steps_mut(workflow)?;
-    if steps.len() < 3 {
-        return Err("valid workflow needs a Cranelift setup and suite step".to_owned());
-    }
-    steps.remove(1);
-    Ok(())
-}
-
-fn move_cranelift_setup_after_suite(workflow: &mut Value) -> Result<(), String> {
-    let steps = suite_steps_mut(workflow)?;
-    if steps.len() < 3 {
-        return Err("valid workflow needs a Cranelift setup and suite step".to_owned());
-    }
-    steps.swap(1, 2);
-    Ok(())
-}
-
-fn add_cranelift_setup_field(
-    workflow: &mut Value,
-    field: &str,
-    value: Value,
-) -> Result<(), String> {
-    let steps = suite_steps_mut(workflow)?;
-    let setup = steps
-        .get_mut(1)
-        .ok_or_else(|| "valid workflow has no Cranelift setup step".to_owned())?;
-    setup
-        .as_mapping_mut()
-        .ok_or_else(|| "Cranelift setup is not a mapping".to_owned())?
-        .insert(field.into(), value);
+    steps.swap(0, 1);
     Ok(())
 }
 
@@ -136,14 +93,6 @@ fn make_setup_conditional(workflow: &mut Value) -> Result<(), String> {
 
 fn ignore_setup_failure(workflow: &mut Value) -> Result<(), String> {
     add_setup_field(workflow, "continue-on-error", Value::Bool(true))
-}
-
-fn make_cranelift_setup_conditional(workflow: &mut Value) -> Result<(), String> {
-    add_cranelift_setup_field(workflow, "if", Value::String("runner.os == 'Linux'".into()))
-}
-
-fn ignore_cranelift_setup_failure(workflow: &mut Value) -> Result<(), String> {
-    add_cranelift_setup_field(workflow, "continue-on-error", Value::Bool(true))
 }
 
 fn add_distro_mold_install(workflow: &mut Value) -> Result<(), String> {
