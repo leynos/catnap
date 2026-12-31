@@ -10,6 +10,12 @@ readme = "README.md"
 keywords = ["rust", "timer", "cli"]
 categories = ["command-line-utilities"]
 
+# What a fresh consumer of the published crate is checked with: see
+# "Consumer check" in docs/developers-guide.md.
+[package.metadata.df12.consumer]
+canary = "consumer/canary.rs"
+no-default-features = true
+
 [dependencies]
 monotony = "1.0.0"
 sys-locale = "0.3.2"
