@@ -30,6 +30,7 @@ jobs:
       paths: "src/"
       extra-args: "--all-features"
       install-mold: "true"
+      install-mdtablefix: "true"
       shard-count: 2
       # The suite drives the Netsukefile, so the baseline needs netsuke and
       # ninja, installed as ci.yml installs them.
