@@ -31,6 +31,13 @@ jobs:
       extra-args: "--all-features"
       install-mold: "true"
       shard-count: 2
+      # The suite drives the Netsukefile, so the baseline needs netsuke and
+      # ninja, installed as ci.yml installs them.
+      setup-commands: |
+        sudo apt-get update
+        sudo apt-get install --yes --no-install-recommends ninja-build
+        rustup toolchain install nightly-2026-08-23 --profile minimal
+        cargo +nightly-2026-08-23 install --locked netsuke-build --version =0.1.0-beta4
 
   # Raise an issue when a scheduled run fails, and comment on it while it stays
   # open. Only failed runs join the concurrency group, so that a passing run
