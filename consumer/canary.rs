@@ -1,4 +1,13 @@
 //! Fresh-consumer canary: run a short sleep the way the users' guide shows.
+//!
+//! It parses a duration operand and runs the runner against the real clock and a
+//! sleeper whose logical second lasts a millisecond, then checks that progress was
+//! written.
+//!
+//! The `fresh-consumer` check builds this program in a new workspace, against the
+//! packaged crate, at the declared `rust-version` and with freshly resolved
+//! dependencies, so it may use only the public API. It needs no network,
+//! credential or fixture, and fails by not compiling or by a failed assertion.
 
 use std::time::Duration;
 
