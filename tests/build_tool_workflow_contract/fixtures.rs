@@ -6,7 +6,7 @@ const VALID_WORKFLOW: &str = r"jobs:
   suite:
     runs-on: ubuntu-latest
     steps:
-      - uses: leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea
+      - uses: leynos/shared-actions/.github/actions/setup-rust@0123456789abcdef0123456789abcdef01234567
         with:
           install-mold: true
       - run: netsuke build test

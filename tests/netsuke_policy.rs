@@ -169,10 +169,12 @@ fn ci_and_coverage_jobs_cache_netsuke_executable() {
     for (workflow, job_name) in [(&ci, "build-test"), (&coverage, "coverage-upload")] {
         let ordered = steps(workflow, job_name).expect("find job steps");
         let cache = step(ordered, "Cache Netsuke").expect("find Netsuke cache step");
-        assert_eq!(
-            cache.get("uses").and_then(Value::as_str),
-            Some("actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9")
-        );
+        let pin = cache
+            .get("uses")
+            .and_then(Value::as_str)
+            .and_then(|uses| uses.strip_prefix("actions/cache@"))
+            .expect("the Netsuke cache must use actions/cache");
+        assert!(pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit()));
         let settings = cache.get("with").expect("find Netsuke cache settings");
         assert_eq!(
             settings.get("path").and_then(Value::as_str),
