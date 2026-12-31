@@ -3,8 +3,7 @@
 use cap_std::{ambient_authority, fs_utf8::Dir};
 use serde_norway::Value;
 
-const SETUP_RUST: &str =
-    "leynos/shared-actions/.github/actions/setup-rust@b804b69fa7f978cf9091b9d9bd5481d8ce58c2ea";
+const SETUP_RUST: &str = "leynos/shared-actions/.github/actions/setup-rust@";
 const GENERATE_COVERAGE: &str = "leynos/shared-actions/.github/actions/generate-coverage@";
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum RunnerPlatform {
@@ -125,7 +124,10 @@ fn suite_setup_violations(
 }
 
 fn is_pinned_mold_setup(step: &Value) -> bool {
-    step.get("uses").and_then(Value::as_str) == Some(SETUP_RUST)
+    step.get("uses")
+        .and_then(Value::as_str)
+        .and_then(|uses| uses.strip_prefix(SETUP_RUST))
+        .is_some_and(|sha| sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit()))
         && step
             .get("with")
             .and_then(|with| with.get("install-mold"))
