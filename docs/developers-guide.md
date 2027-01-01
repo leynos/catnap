@@ -519,3 +519,10 @@ newer, records refresh metadata in `.typos-oxendict-base.json`, and reuses a
 valid cache when the network is unavailable. The gate also enforces exact
 phrase corrections, such as those Typos cannot match because it splits
 hyphenated phrases into separate words.
+
+## Mutation testing
+
+`.github/workflows/mutation-testing.yml` runs cargo-mutants daily over what
+changed, and over everything when started by hand, through the shared
+`shared-actions` workflow. It is informational: a surviving mutant points at a
+test gap and blocks nothing.
