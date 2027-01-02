@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: leynos/shared-actions/.github/actions/setup-rust@62a957a438b6de45c1b7dc797b9289043b7b5daa
+      - uses: leynos/shared-actions/.github/actions/setup-rust@3e21549e6c0408ab39c692fd46ab25e14cbc5071
         with:
           expect-cache: any
           # A release build never saves sccache, and cross builds inside a container
